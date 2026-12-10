@@ -30,7 +30,8 @@ knowledge-base/
 │   └── glossary.md               Terms used across these docs
 ├── architecture/
 │   ├── layers.md                 Apps, Genie, agentd and LineageOS: who does what
-│   └── system-services.md        What starts at boot and how the parts talk
+│   ├── system-services.md        What starts at boot and how the parts talk
+│   └── manager-hooks.md          Every Android manager hooked into Genie
 ├── agent/
 │   ├── invocation.md             Holding power: the chime, listening, transcription
 │   ├── agent-loop.md             Request, model, tool call, new screen, repeat
@@ -57,6 +58,7 @@ knowledge-base/
 | | [Glossary](overview/glossary.md) | Terms used across these docs |
 | Architecture | [Layers](architecture/layers.md) | Apps, Genie, agentd and LineageOS: who does what |
 | | [System services](architecture/system-services.md) | What starts at boot and how the parts talk |
+| | [Manager hooks](architecture/manager-hooks.md) | Every Android manager hooked into Genie: use, hear, ask |
 | Agent | [Invocation](agent/invocation.md) | Holding power: the chime, listening, transcription |
 | | [The agent loop](agent/agent-loop.md) | Request, model, tool call, new screen, repeat |
 | | [Reading the screen](agent/reading-the-screen.md) | The app's interface as a short numbered list |

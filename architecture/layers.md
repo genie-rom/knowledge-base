@@ -97,11 +97,13 @@ Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`. These repositori
   work.
 - The gate lives in AgentCore today. Moving the hard gate into agentd is **planned**.
 - **Planned:** a framework service inside `system_server` (AgentManagerService) for power-key handling,
-  notifications and call control, replacing today's use of the stock assistant hook.
+  notifications and call control, replacing today's use of the stock assistant hook. It is also where every Android manager hooks into Genie;
+  see [manager hooks](manager-hooks.md).
 - During boot, the launcher can briefly draw a navigation bar before the system tells it there is none.
 
 ## Related
 
 - [System services](system-services.md)
+- [Manager hooks](manager-hooks.md)
 - [The agent loop](../agent/agent-loop.md)
 - [Confirmation gate](../safety/confirmation-gate.md)
