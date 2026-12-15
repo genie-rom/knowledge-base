@@ -53,6 +53,18 @@ Send even when asked to tap it directly, so the gate had to be tested with the d
 The word list is broad on purpose. It also blocks some harmless controls, like "Share" menus or "Accept" on a
 cookie banner. A false block costs a step; a missed final action could send a message or a payment.
 
+### Tools marked `confirm`
+
+Each tool in `tools.json` has a risk level. A tool marked `confirm` (or with no risk level) is blocked before
+it runs, with `BLOCKED (dry-run): ... needs the owner's confirmation`, until spoken confirmation exists.
+
+### Triggers
+
+A [trigger](../agent/triggers.md) acts with nobody at the phone, so it gets less, not more. It never has
+screen tools, so it cannot tap anything; it may use only the tools it was given when it was set up, among those
+marked safe to run unattended; and `confirm` tools stay blocked. **Planned:** a trigger that needs your OK
+will ask with a notification you can approve.
+
 ## The planned hard gate
 
 The design (decided 2026-12-02) splits the gate in two, because a tap made through accessibility would

@@ -36,7 +36,8 @@ knowledge-base/
 │   ├── invocation.md             Holding power: the chime, listening, transcription
 │   ├── agent-loop.md             Request, model, tool call, new screen, repeat
 │   ├── reading-the-screen.md     The app's interface as a short numbered list
-│   └── tools.md                  Every phone tool the agent can call
+│   ├── tools.md                  Every phone tool the agent can call
+│   └── triggers.md               Acting later, or when a notification or call comes in
 ├── safety/
 │   ├── prompt-injection.md       Why screen text is data, never instructions
 │   └── confirmation-gate.md      Which actions stop, and how
@@ -63,6 +64,7 @@ knowledge-base/
 | | [The agent loop](agent/agent-loop.md) | Request, model, tool call, new screen, repeat |
 | | [Reading the screen](agent/reading-the-screen.md) | The app's interface as a short numbered list |
 | | [Tools](agent/tools.md) | Every phone tool the agent can call |
+| | [Triggers](agent/triggers.md) | Acting later, or when a notification or call comes in |
 | Safety | [Prompt injection](safety/prompt-injection.md) | Why screen text is data, never instructions |
 | | [Confirmation gate](safety/confirmation-gate.md) | Which actions stop, and how |
 | Privacy | [Data flow](privacy/data-flow.md) | What leaves the phone, where it goes and when |

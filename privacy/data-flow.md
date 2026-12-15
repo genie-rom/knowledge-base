@@ -13,6 +13,7 @@ between. The key is entered on the phone and stored only in AgentCore's private 
 | --- | --- | --- |
 | After you speak | The recording, as a WAV file | `api.openai.com/v1/audio/transcriptions` |
 | Each agent step | System prompt, your request, the conversation so far (tool calls, results, encrypted reasoning), and text snapshots of the screens Genie acted on | `api.openai.com/v1/responses` |
+| A [trigger](../agent/triggers.md) fires | The trigger's task and the event that matched it: the notification's app, title and text (one-time codes hidden), or the caller's name and number, or the time | `api.openai.com/v1/responses` |
 | "Test key" in settings | Only the model names, to check they exist | `api.openai.com/v1/models/...` |
 
 Notes:
@@ -25,6 +26,8 @@ Notes:
 - **Password fields are never read.** They appear as `(password field)`.
 - **No conversation storage requested.** Every model call sets `store: false`. OpenAI's own API data policies
   still apply to what is sent.
+- **Triggers send only what matched.** Events are matched on the phone first. A notification or call that
+  matches no trigger is never sent.
 - **Direct connection.** Requests go over HTTPS straight to `api.openai.com`. There is no Genie server,
   analytics or telemetry.
 
@@ -34,6 +37,8 @@ Notes:
   app storage. It is never built into the image, and AgentCore opts out of Android backups. Settings show only
   a hint such as `sk-…abcd`.
 - **Audio.** Recorded into memory, sent for transcription, and not written to storage.
+- **Triggers.** What each trigger waits for, its task and tools, and a week of its firings, in AgentCore's
+  private storage (`triggers.db`).
 - **Logs.** AgentCore writes the task text, the transcript and a one-line summary of each step to the system
   log (`logcat`, tag `AgentCore`) for debugging. The system log stays on the device.
 

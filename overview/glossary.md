@@ -25,7 +25,10 @@ terms are covered in more depth in [how a ROM works](../building/how-a-rom-works
 | Prompt injection | Text in an app, message or web page that tries to give the agent instructions. See [prompt injection](../safety/prompt-injection.md). |
 | Responses API | The OpenAI API Genie's agent loop calls for each step. |
 | Screen snapshot | One reading of the frontmost app's interface, rendered as a numbered list. Built by `Screen.java`. |
-| Tool | A function the model can call, such as `tap` or `open_app`. Each has a name, a description, a JSON schema and a handler. See [tools](../agent/tools.md). |
+| Primitive | A small piece of code tools are built from, such as `screen`, `intent` or `triggers`. See [tools](../agent/tools.md). |
+| Tool | A function the model can call, such as `tap` or `set_alarm`: an entry in `tools.json` naming a primitive. See [tools](../agent/tools.md). |
+| `tools.json` | The file in AgentCore that lists every tool as data. |
+| Trigger | Something Genie does later or when something comes in: an event (a time, a notification from one app, a call) and a task it runs unattended with a few tools. See [triggers](../agent/triggers.md). |
 | Tier 1, 2, 3 | Ways to act, cheapest first: 1 skips the UI (intents, deep links, APIs), 2 uses the accessibility tree, 3 uses vision. Tier 3 is **planned**. |
 | `vendor/genie` | The folder in the source tree that holds everything Genie adds to LineageOS. |
 
