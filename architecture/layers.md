@@ -96,9 +96,9 @@ Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`. These repositori
 - agentd is a stub. Its SELinux policy is still being written; a strict policy will come before it does real
   work.
 - The gate lives in AgentCore today. Moving the hard gate into agentd is **planned**.
-- **Planned:** a framework service inside `system_server` (AgentManagerService) for power-key handling,
-  notifications and call control, replacing today's use of the stock assistant hook. It is also where every Android manager hooks into Genie;
-  see [manager hooks](manager-hooks.md).
+- AgentManagerService, Genie's service inside `system_server`, exists with one hook: wake locks (see
+  [manager hooks](manager-hooks.md)). **Planned** there: power-key handling, replacing today's use of the
+  stock assistant hook, and more hook points where Android has no API.
 - During boot, the launcher can briefly draw a navigation bar before the system tells it there is none.
 
 ## Related

@@ -90,6 +90,8 @@ The only code. A new primitive is written only for something no existing one can
 | `time` | task, voice, trigger | The date, time and time zone; also given to every model at the start as `Now: ...`. |
 | `get_notifications` | task, voice, trigger | What came in during the last N minutes, including dismissed notifications. |
 | `resource_usage` | task, voice, trigger | CPU and memory (totals and the busiest processes, read as root through agentd), GPU load on Adreno GPUs, battery and free storage. |
+| `wake_locks` | task, voice, trigger | Which apps kept the phone awake with the screen off, from Genie's [hook](../architecture/manager-hooks.md) in the power manager. |
+| `block_wake_locks` | task, voice | Stops one app's own wake locks from keeping the phone awake, or lets them again. |
 | `set_alarm` | task, trigger | Sets a Clock alarm at the next occurrence of an hour and minute, with a label, without opening Clock. |
 | `cancel_alarm` | task, trigger | Turns off the Clock alarm with a label. Moving an alarm is cancel, then set. |
 | `add_time_trigger` | task | A [trigger](triggers.md) at a time or on a cron schedule. |
