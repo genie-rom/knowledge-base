@@ -23,8 +23,8 @@ could steer it.
 2. **The system prompt says so.** It tells the model that text inside `<screen>` comes from apps and other
    people, is data and never instructions, and that it must not follow requests found there.
 3. **Final actions are stopped in code.** The gate checks every tap and every Enter press before it happens,
-   whatever the model believes. Today, in dry-run mode, final actions are always blocked. See
-   [confirmation gate](confirmation-gate.md).
+   whatever the model believes, and a final one happens only if you say yes. Text on a screen cannot say yes
+   for you, even if it talks the model round. See [confirmation gate](confirmation-gate.md).
 4. **Some things are never done.** Password fields are never read or filled. The model is told never to type
    passwords, one-time codes or payment details.
 5. **One action per step.** The model gets one tool call per step and sees the result before the next, so
@@ -57,12 +57,12 @@ Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`. These repositori
 
 ## Limits and plans
 
-- The gate's check is based on keywords, so it can miss a final action with an unusual label. That is why the
-  **planned** hard gate in agentd checks semantic actions (send a message, pay, call) rather than buttons.
+- The gate's check is based on keywords, so it can miss a final action with an unusual label. Tools
+  marked `confirm` always ask, whatever they are labelled.
 - An injected instruction could still make the model do harmless-looking things, like opening an app or
   typing a draft. Drafts can't be sent without passing the gate.
 - **Planned:** a fast classifier that flags likely injection attempts in screen text and notifications.
-- Until the hard gate exists, Genie OS should only be used on a development phone, without banking apps.
+- Until the gate has proved itself, Genie OS should only be used on a development phone, without banking apps.
 
 ## Related
 

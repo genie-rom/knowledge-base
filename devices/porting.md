@@ -38,7 +38,8 @@ such as another LineageOS-based ROM, plus any fixes an older kernel or older ven
 - [ ] `adb shell am start -n dev.agent.core/.DebugAsk --es text 'Open Settings and tell me the Android version'`
       finishes with a correct answer.
 - [ ] `--es tool read_screen --es args '{}'` on the debug entry logs a numbered screen under tag `AgentCore`.
-- [ ] A tap on a Send button through the debug tool entry returns `BLOCKED (dry-run)`.
+- [ ] A tap on a Send button through the debug tool entry shows a card asking first, and No
+      returns `DECLINED`.
 - [ ] `adb shell dmesg | grep agentd` or logcat shows agentd started.
 
 ### Common problems on older phones

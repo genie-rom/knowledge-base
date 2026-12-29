@@ -13,7 +13,7 @@ Genie OS is LineageOS plus one additive layer, `vendor/genie`, that adds:
 - **AgentCore** (`dev.agent.core`): a privileged system app that is the assistant, the home screen, the agent
   loop and the phone tools. See [layers](../architecture/layers.md).
 - **agentd**: a native system service that starts with the phone. It is a stub today; it is where
-  low-level abilities and the hard confirmation gate will live.
+  more low-level abilities will live.
 - **Product settings**: no navigation bar, the Genie boot animation, and the build glue that pulls all of this
   into every LineageOS product without patching LineageOS.
 
@@ -62,11 +62,11 @@ Working today:
 
 - Long-press power, listening, transcription, and the multi-step agent loop operating real apps.
 - Screen reading through accessibility, and the phone tools listed in [tools](../agent/tools.md).
-- A dry-run safety gate: final actions are blocked and Genie describes what it would do.
+- A confirmation gate: before a final action Genie says what will happen and waits for your yes.
 
 **Planned:**
 
-- A hard confirmation gate in agentd, with confirm or cancel by voice, a nod, or a tap on the back of the phone.
+- Confirm or cancel with a nod or a tap on the back of the phone.
 - Spoken replies (text to speech).
 - A curiosity loop: Genie notices what it doesn't know about how you live, asks at a good moment and remembers
   the answer, stored on the phone.

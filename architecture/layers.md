@@ -3,7 +3,7 @@
 **Summary.** Genie OS has four layers: your apps on top, Genie in the middle, a native service underneath,
 and LineageOS (Android 17) at the base. Genie reads and operates your apps through Android's accessibility
 layer, and is built into the system image as a privileged system app. A native service, agentd, starts with
-the phone and is where low-level abilities and the hard confirmation gate are planned to live.
+the phone and is where more low-level abilities are planned to live.
 
 ## How it works
 
@@ -60,8 +60,6 @@ and running as the system user (`android.uid.system`). That lets it do things a 
 agentd is a native daemon in `/system/bin`, started by `init` at boot in its own SELinux domain. Today it
 starts, logs who and where it is, and idles. **Planned** responsibilities:
 
-- the hard confirmation gate, so that final actions need your confirmation at a level the language model
-  can't reach;
 - input injection and screen capture for apps the accessibility layer can't handle;
 - call audio, so Genie can answer phone calls.
 
@@ -95,7 +93,8 @@ Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`. These repositori
 
 - agentd is a stub. Its SELinux policy is still being written; a strict policy will come before it does real
   work.
-- The gate lives in AgentCore today. Moving the hard gate into agentd is **planned**.
+- The confirmation gate lives in AgentCore, not agentd: prompt injection fools the model, not the code that runs
+  its tool calls.
 - AgentManagerService, Genie's service inside `system_server`, exists with one hook: wake locks (see
   [manager hooks](manager-hooks.md)). **Planned** there: power-key handling, replacing today's use of the
   stock assistant hook, and more hook points where Android has no API.

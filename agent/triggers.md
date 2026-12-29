@@ -5,7 +5,7 @@ and if my flight is delayed let me sleep that much longer". It is an event to wa
 notification from one app, or a phone call) and a task in plain words. When the event happens, Genie checks
 it on the phone first; only a match wakes the model, which runs the task by itself with the few tools the
 trigger was given, then tells you what it did in a notification. Event text is data, never instructions, and
-nothing that needs your confirmation runs while you are away.
+anything that needs your confirmation waits until you approve it.
 
 ## How it works
 
@@ -78,8 +78,9 @@ event ──▶ cheap match on the phone ──▶ no match: nothing happens, no
   prompt.
 - **One named app.** A notification trigger never watches every app, so a spoofed SMS cannot fire an
   airline trigger.
-- **Nothing that needs your OK runs unattended.** Tools marked `confirm`, and taps on final actions, stay
-  blocked; see the [confirmation gate](../safety/confirmation-gate.md).
+- **Nothing that needs your OK runs unattended.** A tool marked `confirm` sends you a request with Approve and
+  Deny instead, and runs only if you approve within an hour. Triggers never tap the screen. See the
+  [confirmation gate](../safety/confirmation-gate.md).
 - **Caps.** A trigger runs the model at most 10 times a day, and all triggers together at most 40 times, so a
   noisy app cannot run up your OpenAI bill. At most 50 triggers exist at once.
 - **You can see them.** "What are you watching for?" (`list_triggers`) reads them out; `remove_trigger`
@@ -141,9 +142,9 @@ Logs are tagged `AgentCore`: `trigger added`, `trigger #N fired`, each step as `
 
 - **Planned:** location triggers (arriving at or leaving a place). They need a place to be resolved to
   coordinates, geofencing that works without Google services, and battery tuning.
-- **Planned:** when a trigger needs something that requires your confirmation, such as sending a message, it
-  will ask with a notification you can approve, instead of stopping.
-- A trigger's reply is a notification. Genie does not speak it out loud.
+- No tool a trigger can use is marked `confirm` yet, so the approval request has nothing to ask about today.
+- A trigger's reply is a notification. Genie does not speak it out loud, and in agent mode, which hides
+  notifications, you see it only on the lock screen.
 - The call watcher needs a SIM and the phone app's call state; it was tested with the debug entry above.
 - `cancel_alarm` uses the Clock app's dismiss request, which briefly opens Clock. In agent mode the orb covers
   it.

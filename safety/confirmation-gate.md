@@ -1,13 +1,11 @@
 # Confirmation gate
 
-**Summary.** The confirmation gate stops actions that can't be undone or that affect other people: sending,
-paying, booking, deleting, posting, calling. Today it runs in **dry-run** mode inside AgentCore: any tap on a
-control that looks like a final action is blocked, Enter is blocked in fields where it could send, and Genie
-tells you what it would have done so you can finish it yourself. **Planned:** instead of blocking, Genie will
-ask, and act only after you confirm by voice, a nod or a tap on the back of the phone, with the check enforced
-in agentd.
+**Summary.** Some actions can't be undone or affect other people: sending, paying, booking, deleting, posting,
+calling. Before one of these, Genie stops, tells you exactly what will happen, and does it only if you say yes. A
+yes is good for that one action, once. No, silence or a locked phone all mean it isn't done. The check is code in
+AgentCore: the language model can't skip it, and text on a screen can't answer for you.
 
-## How it works
+## Which actions ask
 
 ### Taps
 
@@ -15,91 +13,113 @@ Before `tap` acts, the gate looks at the target's **risk text**: its label plus 
 into words (`send_message_button` becomes "send message button", `sendButton` becomes "send Button"). The view
 id matters because icon-only controls, such as a paper-plane Send icon, often have no text at all.
 
-The tap is blocked if the risk text contains any of these words (whole words, any case):
+Genie asks if the risk text contains any of these words (whole words, any case):
 
 > send, sending, pay, payment, book, request, confirm, place order, order now, buy, purchase, checkout, delete,
 > remove, erase, reset, uninstall, post, publish, share, submit, transfer, subscribe, call, dial, accept,
 > agree, sign out, log out
 
-The check runs before both ways of tapping (the accessibility click and the fallback gesture), so neither
-bypasses it.
+The check covers both ways of tapping (the accessibility click and the fallback gesture). Tapping a text field
+only focuses it, so that never asks.
 
 ### Enter
 
-In chat apps, pressing Enter can send. So `type` with `submit: true` is allowed only when the field's risk text
-looks like a search or address field and contains no risky word:
+In chat apps, pressing Enter can send. So `type` with `submit: true` goes ahead unasked only when the field's risk
+text looks like a search or address field and contains no risky word:
 
 > search, query, find, url, address, location, destination, where to, to, recipient, recipients, number, phone,
 > contact, name, go
 
-Elsewhere the model must type with `submit: false` and tap the field's button, which goes through the tap
-check.
+### Tools marked `confirm`
 
-### What the model is told
-
-A blocked tap returns:
-
-```
-BLOCKED (dry-run): "Send" looks like a final action (send, pay, book, delete, post...).
-Do not try another way to trigger it. Stop and tell the user exactly what would happen,
-so they can do it themselves.
-```
-
-In practice the model also follows dry-run on its own from the system prompt; in testing it stopped before
-Send even when asked to tap it directly, so the gate had to be tested with the debug tool entry.
+Each tool in `tools.json` has a risk level. A tool marked `confirm` (or with no risk level) asks before it runs.
+No tool that ships today is marked `confirm`; the taps above are what you will meet.
 
 ### Errs on the side of caution
 
-The word list is broad on purpose. It also blocks some harmless controls, like "Share" menus or "Accept" on a
-cookie banner. A false block costs a step; a missed final action could send a message or a payment.
+The word list is broad on purpose. It also asks about some harmless controls, like "Share" menus or "Accept" on
+a cookie banner. A needless question costs a moment; a missed one could send a message or a payment.
 
-### Tools marked `confirm`
+## How Genie asks
 
-Each tool in `tools.json` has a risk level. A tool marked `confirm` (or with no risk level) is blocked before
-it runs, with `BLOCKED (dry-run): ... needs the owner's confirmation`, until spoken confirmation exists.
+The question is built from the action itself, never from the model's description of it:
 
-### Triggers
+```
+Tap "Send Message" in Messaging? On screen: "555-0123". Text: "Running 15 minutes late".
+```
 
-A [trigger](../agent/triggers.md) acts with nobody at the phone, so it gets less, not more. It never has
-screen tools, so it cannot tap anything; it may use only the tools it was given when it was set up, among those
-marked safe to run unattended; and `confirm` tools stay blocked. **Planned:** a trigger that needs your OK
-will ask with a notification you can approve.
+It names the button, the app, the screen's title (its topmost text, usually the contact or a dialog's question),
+what is typed in the fields, and up to three amounts of money.
 
-## The planned hard gate
+If you are in a voice conversation, Genie asks aloud, and the question is always on a card with **Yes** and
+**No** as well. The first answer counts. After a yes, Genie reads the screen again: if it no longer says the same
+thing, nothing is pressed and it has to ask again.
 
-The design (decided 2026-12-02) splits the gate in two, because a tap made through accessibility would
-otherwise never pass through agentd:
+### What counts as a spoken yes
 
-1. **Semantic actions go through agentd.** Tools such as `send_sms`, `call`, payments and deletions run
-   through agentd, which acts only after a spoken or nodded confirmation. The language model can't skip it.
-2. **Touch actions are checked where they happen.** The tap check above stays in AgentCore, but instead of
-   blocking, it routes a risky tap to the confirmation step.
-3. **A model may only add caution.** A fast classifier may later judge risk alongside the word list. If either
-   says risky, Genie asks; the classifier saying "safe" never skips a confirmation.
+Two things must agree:
 
-**Planned** ways to confirm or cancel: say yes or no, nod or shake your head (front camera), or tap the back of
-the phone (motion sensors).
+1. The voice model reports that you approved.
+2. Your own words, transcribed separately, are a clear yes in English or Hindi ("yes", "go ahead", "haan, bhej
+   do"). "Yes, but change the time", "send it?" or "ok, what does it say" are not.
+
+You must also have started talking after the whole question was heard. If anything is unclear Genie asks again, up
+to three times, then gives up. If you say "no, make it five", the agent gets your words, changes the message and
+asks again.
+
+### When nobody is there
+
+A [trigger](../agent/triggers.md) runs while you are away, so it doesn't wait. You get a notification with
+**Approve** and **Deny**, and the action runs only if you approve within an hour, with the phone unlocked. In
+agent mode, which hides notifications, the request comes up as a card once you unlock the phone.
+
+### The agent can't answer itself
+
+Genie operates apps with real taps, so a tap of its own could land on a Yes. Its work therefore stops while its
+question is up, a waiting request is never on a card while it works, and Approve doesn't count then either.
+
+## What the model is told
+
+| Result | When |
+| --- | --- |
+| The action's normal result | You said yes. |
+| `DECLINED: ...` | You said no, or did not answer. Quotes your words if you want a change. |
+| `WAITING: ...` | A trigger asked with a notification; nothing has happened yet. |
+| `BLOCKED: ...` | You can't be asked now, for example because the phone is locked. |
+
+The same question is never put twice in one task after a no.
 
 ## In the source
 
 | Piece | Where |
 | --- | --- |
-| Word lists and messages | `Gate.java` |
-| Risk text (label plus view id) | `Screen.java` |
-| Checks in tools | `PhoneTools.java` (`tap`, `type`) |
-| Dry-run rule in the prompt | `AgentLoop.java` (`INSTRUCTIONS`) |
+| Word lists | `Gate.java` |
+| Risk text, title, typed text and amounts | `Screen.java` |
+| Checks and questions for `tap` and `type` | `tools/primitives/ScreenPrimitive.java` |
+| Check for `confirm` tools | `tools/Toolbox.java` |
+| Asking you: card, voice, waiting | `approval/OwnerApprover.java`, `approval/ApprovalCard.java` |
+| Judging a spoken answer | `approval/SpokenAsk.java`, `approval/SpokenAnswer.java` |
+| Asking for a trigger | `approval/NotificationApprover.java`, `approval/WaitingCard.java` |
 
-Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`. These repositories aren't public yet.
+Java files are in `vendor/genie/AgentCore/src/dev/agent/core/`.
 
 ## Limits and plans
 
-- Keyword matching is heuristic. It can miss a final action with an unusual label, or one in a language the
-  list doesn't cover.
-- Today nothing final can be completed by the agent at all; you finish those steps yourself.
-- The hard gate in agentd and the confirm and cancel inputs are **planned**.
+- Spotting a final tap is a word list, so it can miss an unusual label, or one in a language other than English.
+- The title, text and amounts are read off whatever app is open. An app that hides or misstates them makes for a
+  poorer question.
+- Genie doesn't recognise voices: anyone near the unlocked phone can say yes.
+- An app you gave notification access can press a notification's buttons, Approve included, while the phone is
+  unlocked.
+- Asking aloud has not been tried in a live voice conversation yet; the card and the notification have been tested
+  on the emulator.
+- **Planned:** answering with a nod or a shake of the head (front camera), or a tap on the back of the phone.
+- **Planned:** a fast classifier that judges risk alongside the word list. It may only add caution: if either says
+  risky, Genie asks.
 
 ## Related
 
 - [Prompt injection](prompt-injection.md)
 - [Tools](../agent/tools.md)
+- [Triggers](../agent/triggers.md)
 - [Layers](../architecture/layers.md)

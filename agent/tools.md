@@ -53,7 +53,8 @@ untrusted.
 | `name`, `description` | What the model calls, and what it reads to choose the tool. |
 | `params` | Parameter schemas; all are required. |
 | `for` | Who may use it: `task` (the agent loop), `voice` (the live voice model, for quick tools it calls itself), `trigger` (a trigger acting with nobody at the phone; never screen tools). |
-| `risk` | `read`, `act` or `confirm`. Anything else counts as `confirm`. `confirm` tools are blocked until spoken confirmation exists. |
+| `risk` | `read`, `act` or `confirm`. Anything else counts as `confirm`. A `confirm` tool runs only after the owner says yes; see the [gate](../safety/confirmation-gate.md). No shipped tool is `confirm` yet. |
+| `asks` | For `confirm`: the question put to the owner, with `{placeholders}`. Without it they are asked with the tool's name and arguments. |
 | `run` | The primitive call: `use` names the primitive, the other fields are its inputs, with `{placeholders}` for arguments. A placeholder alone in a string keeps the argument's type (a number stays a number). Arguments are only ever substituted as values, never parsed again, so they cannot inject commands. |
 | `says` | Optional reply on success. |
 | `then` | Optional `screen`: also return the new screen. |
@@ -109,7 +110,9 @@ loop), `cancel_task` and `end_conversation`.
 | --- | --- |
 | `Tapped`, `Typed into`, `Opened`, `Alarm set`, ... | The action ran. |
 | `ERROR:` | The action couldn't run (unknown tool, element gone, bad input, no such app). |
-| `BLOCKED (dry-run):` | The gate stopped a final action, or the tool needs confirmation. |
+| `DECLINED:` | The owner said no or did not answer, so a final action was not done. It may quote a change they want. |
+| `WAITING:` | A trigger's final action waits for the owner to approve it. It has not happened. |
+| `BLOCKED:` | A final action needs the owner's yes and they cannot be asked now, for example because the phone is locked. |
 | `REFUSED:` | The action is never allowed, such as typing into a password field. |
 
 ## In the source
@@ -136,7 +139,7 @@ Java paths are under `vendor/genie/AgentCore/src/dev/agent/core/`.
 | Shortcuts | `open_link`, `call`, `send_sms`, calendar add and query, `navigate_to`, `play_media`, toggles (Wi-Fi, Bluetooth, Do Not Disturb), `set_volume` |
 | Know | `find_contact`, `calendar_today`, `location`, `battery` |
 | Find | `find_tool(query)` over the catalog, every app's exported intents and app functions |
-| Talk | `ask_user`, `confirm` (routed to the hard gate) |
+| Talk | `ask_user` |
 | Remember | `remember`, `recall` |
 
 The aim is a small core set per call, with the long tail reached through `find_tool`.

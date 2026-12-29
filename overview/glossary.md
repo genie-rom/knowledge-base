@@ -8,15 +8,15 @@ terms are covered in more depth in [how a ROM works](../building/how-a-rom-works
 | Accessibility service | An Android service that can read every app's interface and act on it. Genie's eyes and hands. See [reading the screen](../agent/reading-the-screen.md). |
 | Accessibility tree | The tree of interface elements (`AccessibilityNodeInfo`) an app exposes: text, buttons, fields, with their roles and states. |
 | AgentCore | Genie's system app, package `dev.agent.core`. The assistant, home screen, agent loop and phone tools. |
-| agentd | Genie's native system service, started by `init` at boot. A stub today; planned home of low-level abilities and the hard confirmation gate. |
+| agentd | Genie's native system service, started by `init` at boot. A stub today; planned home of more low-level abilities. |
 | Agent loop | The cycle of model call, tool call and new screen that carries out a task. See [the agent loop](../agent/agent-loop.md). |
 | AgentState | The agent's current phase (idle, listening, thinking, working, done, error), which drives the orb on the home screen. |
 | AOSP | The Android Open Source Project, Google's public Android source. |
 | Assistant role | The Android role that decides which app opens on the assist gesture. Genie holds it, so long-press power opens Genie. |
-| Confirmation gate | The check that stops final actions (send, pay, book, delete, post) before they happen. See [confirmation gate](../safety/confirmation-gate.md). |
+| Confirmation gate | The check that asks you before a final action (send, pay, book, delete, post) and does it only if you say yes. See [confirmation gate](../safety/confirmation-gate.md). |
 | Curiosity loop | **Planned.** Genie notices what it doesn't know about how you live, asks at a good moment and remembers the answer. |
 | DebugAsk | A debug entry point that runs a task from typed text over adb, skipping the microphone. Guarded by the `DUMP` permission. |
-| Dry-run | The current mode of the gate: final actions are always blocked, and Genie describes what it would have done. |
+| Dry-run | How the gate worked at first: final actions were always blocked, and Genie described what it would have done. It now asks. |
 | Element id | The number in front of each element in a screen snapshot, for example `[7]`. Tools refer to elements by this id. |
 | Final action | An action that can't be undone or that affects other people: sending, paying, booking, deleting, posting, calling. |
 | LineageOS | The open-source Android distribution Genie OS is built on. |
